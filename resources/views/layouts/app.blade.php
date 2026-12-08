@@ -17,7 +17,7 @@
         <script>
             window.App = {
                 paymentsDriver: @json(config('payments.driver')),
-                stripeKey: @json(config('services.stripe.secret')),
+                stripeKey: @json(config('services.stripe.key')),
             };
         </script>
     </head>

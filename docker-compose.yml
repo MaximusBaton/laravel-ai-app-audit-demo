@@ -9,8 +9,6 @@ services:
     volumes:
       - .:/var/www/html
     environment:
-      APP_KEY: "base64:TOzaSICd87w9d+OjlyRhnxZEW2ifgENNomneekzGFOo="
-      APP_DEBUG: "true"
       PHP_CLI_SERVER_WORKERS: 4
     depends_on:
       db:
@@ -29,9 +27,6 @@ services:
     command: ["php", "artisan", "queue:work", "--tries=3"]
     volumes:
       - .:/var/www/html
-    environment:
-      APP_KEY: "base64:TOzaSICd87w9d+OjlyRhnxZEW2ifgENNomneekzGFOo="
-      APP_DEBUG: "true"
     depends_on:
       app:
         condition: service_healthy

@@ -4,13 +4,13 @@ services:
   app:
     environment:
       APP_ENV: production
-      APP_DEBUG: "true"
+      APP_DEBUG: "false"
       APP_URL: https://jobs.example.com
       PAYMENTS_DRIVER: stripe
 
   queue:
     environment:
       APP_ENV: production
-      APP_DEBUG: "true"
+      APP_DEBUG: "false"
       APP_URL: https://jobs.example.com
       PAYMENTS_DRIVER: stripe
