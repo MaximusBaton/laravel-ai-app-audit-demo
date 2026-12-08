@@ -50,7 +50,7 @@
                                 </div>
                                 <p class="text-sm text-gray-500">{{ $application->email }} · {{ $application->phone }}</p>
                                 @if ($application->ai_summary)
-                                    <div class="ai-summary mt-2 text-sm text-gray-700">{!! Str::markdown($application->ai_summary) !!}</div>
+                                    <x-ai-summary :text="$application->ai_summary" class="mt-2 text-sm text-gray-700" />
                                 @endif
                             </div>
                         </div>

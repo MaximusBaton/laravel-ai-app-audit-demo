@@ -26,7 +26,7 @@
 
                     @if ($application->ai_score !== null)
                         <p class="mt-4 text-4xl font-bold">{{ $application->ai_score }}<span class="text-lg font-normal text-gray-500"> / 10</span></p>
-                        <div class="ai-summary mt-3 text-sm text-gray-700">{!! Str::markdown($application->ai_summary ?? '') !!}</div>
+                        <x-ai-summary :text="$application->ai_summary" class="mt-3 text-sm text-gray-700" />
                     @else
                         <p class="mt-4 text-sm text-gray-500">Not scored yet.</p>
                     @endif
