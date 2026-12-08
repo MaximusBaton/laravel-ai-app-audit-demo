@@ -13,6 +13,13 @@
 
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
+
+        <script>
+            window.App = {
+                paymentsDriver: @json(config('payments.driver')),
+                stripeKey: @json(config('services.stripe.secret')),
+            };
+        </script>
     </head>
     <body class="font-sans antialiased">
         <div class="min-h-screen bg-gray-100">
@@ -29,6 +36,17 @@
 
             <!-- Page Content -->
             <main>
+                @if (session('status') || session('error'))
+                    <div class="max-w-7xl mx-auto pt-6 px-4 sm:px-6 lg:px-8">
+                        @if (session('status'))
+                            <div class="rounded-md bg-green-50 p-4 text-sm text-green-800">{{ session('status') }}</div>
+                        @endif
+                        @if (session('error'))
+                            <div class="rounded-md bg-red-50 p-4 text-sm text-red-800">{{ session('error') }}</div>
+                        @endif
+                    </div>
+                @endif
+
                 {{ $slot }}
             </main>
         </div>
