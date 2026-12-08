@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\JobPosting;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class JobPostingController extends Controller
@@ -26,6 +27,8 @@ class JobPostingController extends Controller
 
     public function show(JobPosting $job): View
     {
+        Gate::authorize('manage', $job);
+
         return view('dashboard.jobs.show', [
             'job' => $job,
             'applications' => $job->applications()->latest()->get(),
@@ -34,11 +37,15 @@ class JobPostingController extends Controller
 
     public function edit(JobPosting $job): View
     {
+        Gate::authorize('manage', $job);
+
         return view('dashboard.jobs.edit', ['job' => $job]);
     }
 
     public function update(Request $request, JobPosting $job): RedirectResponse
     {
+        Gate::authorize('manage', $job);
+
         $request->validate($this->rules());
 
         $job->update($request->all());

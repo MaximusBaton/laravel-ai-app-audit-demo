@@ -7,6 +7,7 @@ use App\Mail\InterviewInvitation;
 use App\Models\Application;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -24,11 +25,15 @@ class ApplicationController extends Controller
 
     public function show(Application $application): View
     {
+        Gate::authorize('manage', $application);
+
         return view('dashboard.applications.show', ['application' => $application]);
     }
 
     public function updateStatus(Request $request, Application $application): RedirectResponse
     {
+        Gate::authorize('manage', $application);
+
         $data = $request->validate([
             'status' => ['required', Rule::in(Application::STATUSES)],
         ]);
@@ -40,6 +45,8 @@ class ApplicationController extends Controller
 
     public function invite(Application $application): RedirectResponse
     {
+        Gate::authorize('manage', $application);
+
         Mail::to($application->email)->send(new InterviewInvitation($application));
 
         $application->update(['status' => 'invited']);

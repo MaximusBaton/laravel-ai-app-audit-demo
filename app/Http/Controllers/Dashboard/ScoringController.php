@@ -8,12 +8,15 @@ use App\Models\Application;
 use App\Models\JobPosting;
 use App\Services\CandidateScorer;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Gate;
 use Throwable;
 
 class ScoringController extends Controller
 {
     public function score(Application $application, CandidateScorer $scorer): RedirectResponse
     {
+        Gate::authorize('manage', $application);
+
         try {
             $scorer->score($application);
         } catch (InsufficientCreditsException $e) {
@@ -29,6 +32,8 @@ class ScoringController extends Controller
 
     public function scoreAll(JobPosting $job, CandidateScorer $scorer): RedirectResponse
     {
+        Gate::authorize('manage', $job);
+
         try {
             $count = $scorer->scoreAll($job);
         } catch (InsufficientCreditsException $e) {

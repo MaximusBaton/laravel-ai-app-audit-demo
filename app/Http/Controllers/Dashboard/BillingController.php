@@ -9,6 +9,7 @@ use App\Services\Payments\PaymentFulfiller;
 use App\Services\Payments\PaymentGateway;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class BillingController extends Controller
@@ -17,6 +18,8 @@ class BillingController extends Controller
 
     public function publishJob(Request $request, JobPosting $job): RedirectResponse
     {
+        Gate::authorize('manage', $job);
+
         $payment = Payment::create([
             'company_id' => $job->company_id,
             'job_id' => $job->id,
