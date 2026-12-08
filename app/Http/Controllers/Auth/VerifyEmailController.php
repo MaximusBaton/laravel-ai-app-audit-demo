@@ -19,7 +19,9 @@ class VerifyEmailController extends Controller
         }
 
         if ($request->user()->markEmailAsVerified()) {
-            event(new Verified($request->user()));
+            // Breeze code: App\Models\User has the email verification methods but
+            // does not opt in to the MustVerifyEmail contract (verification is off).
+            event(new Verified($request->user())); // @phpstan-ignore argument.type
         }
 
         return redirect()->intended(route('dashboard', absolute: false).'?verified=1');

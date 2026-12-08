@@ -64,12 +64,14 @@ class CandidateScorer
             return 0;
         }
 
-        DB::transaction(function () use ($job, $applications) {
-            $this->charge($job->company, $applications->count());
-            $this->reserve($applications->modelKeys());
+        $ids = array_values($applications->map(fn (Application $application): int => $application->id)->all());
+
+        DB::transaction(function () use ($job, $ids) {
+            $this->charge($job->company, count($ids));
+            $this->reserve($ids);
         });
 
-        $this->dispatch($applications->modelKeys());
+        $this->dispatch($ids);
 
         return $applications->count();
     }

@@ -140,13 +140,19 @@ class ResumeInspector
                     }
                     break;
                 case 'rg':
-                    $state['white'] = count($numbers) >= 3 && min(array_slice($numbers, -3)) >= 0.95;
+                    if (count($numbers) >= 3) {
+                        [$red, $green, $blue] = array_slice($numbers, -3);
+                        $state['white'] = min($red, $green, $blue) >= 0.95;
+                    }
                     break;
                 case 'g':
                     $state['white'] = count($numbers) >= 1 && end($numbers) >= 0.95;
                     break;
                 case 'k':
-                    $state['white'] = count($numbers) >= 4 && max(array_slice($numbers, -4)) <= 0.05;
+                    if (count($numbers) >= 4) {
+                        [$cyan, $magenta, $yellow, $black] = array_slice($numbers, -4);
+                        $state['white'] = max($cyan, $magenta, $yellow, $black) <= 0.05;
+                    }
                     break;
                 case 'Tf':
                     $state['size'] = count($numbers) >= 1 ? abs((float) end($numbers)) : $state['size'];

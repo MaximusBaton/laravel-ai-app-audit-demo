@@ -55,7 +55,11 @@ class F12CsrfProtectionTest extends TestCase
         // Resolving the HTTP kernel applies the middleware settings from bootstrap/app.php.
         $this->app->make(Kernel::class);
 
-        $session ??= tap($this->app['session']->driver())->start();
+        if ($session === null) {
+            $session = $this->app['session']->driver();
+            $session->start();
+        }
+
         $request->setLaravelSession($session);
 
         $middleware = new class($this->app, $this->app['encrypter']) extends PreventRequestForgery

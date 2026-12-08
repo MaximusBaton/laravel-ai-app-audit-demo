@@ -7,6 +7,7 @@ use App\Services\Payments\PaymentFulfiller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Stripe\Checkout\Session;
 use Stripe\Exception\SignatureVerificationException;
 use Stripe\Webhook;
 use UnexpectedValueException;
@@ -39,8 +40,9 @@ class StripeWebhookController extends Controller
             return response()->json(['error' => 'Invalid signature.'], 400);
         }
 
-        if ($event->type === 'checkout.session.completed') {
-            $session = $event->data->object;
+        $session = $event->data->object ?? null;
+
+        if ($event->type === 'checkout.session.completed' && $session instanceof Session) {
 
             $payment = Payment::where('stripe_session_id', $session->id)->first();
 

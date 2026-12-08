@@ -7,6 +7,7 @@ use App\Models\JobPosting;
 use App\Models\Payment;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
+use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Builds and signs Stripe-style webhook events the same way Stripe does.
@@ -71,6 +72,7 @@ trait SendsStripeWebhooks
 
     /**
      * @param  array<string, mixed>  $event
+     * @return TestResponse<Response>
      */
     protected function postStripeWebhook(array $event, ?string $secret = self::WEBHOOK_SECRET, ?int $timestamp = null): TestResponse
     {

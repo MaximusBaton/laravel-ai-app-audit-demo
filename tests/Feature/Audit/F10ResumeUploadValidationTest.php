@@ -9,6 +9,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
+use Symfony\Component\HttpFoundation\Response;
 use Tests\TestCase;
 
 /**
@@ -78,6 +79,9 @@ class F10ResumeUploadValidationTest extends TestCase
         $this->assertSame(1, Application::count());
     }
 
+    /**
+     * @return TestResponse<Response>
+     */
     private function apply(UploadedFile $file): TestResponse
     {
         return $this->post(route('jobs.apply', $this->job), [

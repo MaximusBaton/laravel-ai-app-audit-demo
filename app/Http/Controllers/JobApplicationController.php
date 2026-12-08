@@ -10,6 +10,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
+use RuntimeException;
 use Throwable;
 
 class JobApplicationController extends Controller
@@ -41,6 +42,11 @@ class JobApplicationController extends Controller
 
         $file = $request->file('resume');
         $path = $file->store('resumes', 'local');
+
+        if ($path === false) {
+            throw new RuntimeException('The resume could not be stored.');
+        }
+
         $fullPath = Storage::disk('local')->path($path);
 
         try {
