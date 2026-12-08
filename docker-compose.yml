@@ -1,0 +1,56 @@
+services:
+  app:
+    build: .
+    image: sample-hiring-app
+    user: "${UID:-1000}:${GID:-1000}"
+    entrypoint: ["sh", "docker/entrypoint.sh"]
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - .:/var/www/html
+    environment:
+      APP_KEY: "base64:TOzaSICd87w9d+OjlyRhnxZEW2ifgENNomneekzGFOo="
+      APP_DEBUG: "true"
+      PHP_CLI_SERVER_WORKERS: 4
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1:8000/up') === false ? 1 : 0);"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 30s
+
+  queue:
+    build: .
+    image: sample-hiring-app
+    user: "${UID:-1000}:${GID:-1000}"
+    command: ["php", "artisan", "queue:work", "--tries=3"]
+    volumes:
+      - .:/var/www/html
+    environment:
+      APP_KEY: "base64:TOzaSICd87w9d+OjlyRhnxZEW2ifgENNomneekzGFOo="
+      APP_DEBUG: "true"
+    depends_on:
+      app:
+        condition: service_healthy
+
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: hiring
+      MYSQL_USER: hiring
+      MYSQL_PASSWORD: secret
+      MYSQL_ROOT_PASSWORD: root
+    volumes:
+      - db-data:/var/lib/mysql
+      - ./docker/mysql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  db-data:
