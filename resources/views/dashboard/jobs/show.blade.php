@@ -47,6 +47,9 @@
                                 <div class="flex items-center gap-3">
                                     <a href="{{ route('dashboard.applications.show', $application) }}" class="font-medium text-indigo-600 hover:underline">{{ $application->name }}</a>
                                     <x-job-status :status="$application->status" />
+                                    @if ($application->needs_review)
+                                        <span class="inline-flex rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">Needs manual review</span>
+                                    @endif
                                 </div>
                                 <p class="text-sm text-gray-500">{{ $application->email }} · {{ $application->phone }}</p>
                                 @if ($application->ai_summary)

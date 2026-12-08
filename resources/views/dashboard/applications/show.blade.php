@@ -24,9 +24,37 @@
                         </form>
                     </div>
 
+                    @if ($application->needs_review)
+                        <x-review-warning :reason="$application->review_reason" class="mt-4" />
+                    @endif
+
                     @if ($application->ai_score !== null)
                         <p class="mt-4 text-4xl font-bold">{{ $application->ai_score }}<span class="text-lg font-normal text-gray-500"> / 10</span></p>
+                        <p class="text-xs text-gray-500">AI advice only. The AI never changes the status or contacts candidates.</p>
                         <x-ai-summary :text="$application->ai_summary" class="mt-3 text-sm text-gray-700" />
+
+                        <div class="mt-4 grid gap-4 sm:grid-cols-2 text-sm">
+                            <div>
+                                <h4 class="font-semibold text-gray-900">Strengths</h4>
+                                <ul class="mt-1 list-disc pl-5 text-gray-700">
+                                    @forelse ($application->ai_strengths ?? [] as $item)
+                                        <li>{{ $item }}</li>
+                                    @empty
+                                        <li class="list-none -ml-5 text-gray-400">—</li>
+                                    @endforelse
+                                </ul>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-gray-900">Concerns</h4>
+                                <ul class="mt-1 list-disc pl-5 text-gray-700">
+                                    @forelse ($application->ai_concerns ?? [] as $item)
+                                        <li>{{ $item }}</li>
+                                    @empty
+                                        <li class="list-none -ml-5 text-gray-400">—</li>
+                                    @endforelse
+                                </ul>
+                            </div>
+                        </div>
                     @else
                         <p class="mt-4 text-sm text-gray-500">Not scored yet.</p>
                     @endif

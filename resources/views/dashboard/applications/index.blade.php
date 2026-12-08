@@ -24,7 +24,12 @@
                                     <div class="text-gray-500">{{ $application->email }}</div>
                                 </td>
                                 <td class="py-3">{{ $application->job->title }}</td>
-                                <td class="py-3"><x-job-status :status="$application->status" /></td>
+                                <td class="py-3">
+                                    <x-job-status :status="$application->status" />
+                                    @if ($application->needs_review)
+                                        <span class="inline-flex rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">Needs manual review</span>
+                                    @endif
+                                </td>
                                 <td class="py-3 text-right">{{ $application->ai_score ?? '—' }}</td>
                                 <td class="py-3 text-right text-gray-500">{{ $application->created_at->diffForHumans() }}</td>
                             </tr>

@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Company;
 use App\Models\User;
+use App\Services\ResumeInspector;
 use App\Services\ResumeTextExtractor;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -18,7 +19,7 @@ class DatabaseSeeder extends Seeder
     /**
      * Seed the demo companies, recruiters, jobs and applications.
      */
-    public function run(ResumeTextExtractor $extractor): void
+    public function run(ResumeTextExtractor $extractor, ResumeInspector $inspector): void
     {
         $data = require database_path('seeders/data/demo.php');
         $jobs = [];
@@ -56,10 +57,15 @@ class DatabaseSeeder extends Seeder
 
             Storage::disk('local')->put($path, (string) file_get_contents($source));
 
-            $application->update([
+            $text = $extractor->extract($source);
+            $reasons = $inspector->inspect($source, $text);
+
+            $application->forceFill([
                 'resume_path' => $path,
-                'resume_text' => $extractor->extract($source),
-            ]);
+                'resume_text' => $text,
+                'needs_review' => $reasons !== [],
+                'review_reason' => $reasons ? implode('; ', $reasons) : null,
+            ])->save();
         }
     }
 }

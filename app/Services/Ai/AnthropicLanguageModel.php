@@ -13,12 +13,13 @@ class AnthropicLanguageModel implements LanguageModel
         private int $maxTokens,
     ) {}
 
-    public function complete(string $prompt): string
+    public function complete(string $prompt, ?string $system = null): string
     {
         $message = $this->client->messages->create(
             maxTokens: $this->maxTokens,
             messages: [['role' => 'user', 'content' => $prompt]],
             model: $this->model,
+            system: $system,
         );
 
         $text = '';

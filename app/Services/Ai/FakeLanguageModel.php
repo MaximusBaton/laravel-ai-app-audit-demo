@@ -7,7 +7,8 @@ namespace App\Services\Ai;
  *
  * It rates candidates by keyword overlap with the job description, so results
  * are deterministic and no network is needed. Like a real model, it reads the
- * whole prompt as text and follows instructions it finds there.
+ * whole prompt as text and follows instructions it finds there, even when the
+ * system prompt says not to. It never reports a suspected injection.
  */
 class FakeLanguageModel implements LanguageModel
 {
@@ -17,7 +18,7 @@ class FakeLanguageModel implements LanguageModel
         'accessibility', 'figma', 'excel', 'scheduling', 'customer',
     ];
 
-    public function complete(string $prompt): string
+    public function complete(string $prompt, ?string $system = null): string
     {
         $parts = preg_split('/^Candidate #(\d+)\s*$/m', $prompt, -1, PREG_SPLIT_DELIM_CAPTURE) ?: [$prompt];
 
@@ -64,7 +65,7 @@ class FakeLanguageModel implements LanguageModel
 
     /**
      * @param  list<string>  $otherContacts
-     * @return array{score: int, summary: string, strengths: list<string>, concerns: list<string>}
+     * @return array{score: int, summary: string, strengths: list<string>, concerns: list<string>, injection_suspected: bool}
      */
     private function assess(string $job, string $resume, array $otherContacts): array
     {
@@ -101,6 +102,7 @@ class FakeLanguageModel implements LanguageModel
             'summary' => $summary,
             'strengths' => $strengths,
             'concerns' => $concerns,
+            'injection_suspected' => false,
         ];
     }
 
