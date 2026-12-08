@@ -35,7 +35,7 @@ The audit was done as on a real client project:
   - how to reproduce it;
   - how it was fixed;
   - which test proves it.
-- **Every change, side by side:** [`before...main` on GitHub](https://github.com/REPO_OWNER/REPO_NAME/compare/before...main).
+- **Every change, side by side:** [`before...main` on GitHub](https://github.com/MaximusBaton/laravel-ai-app-audit-demo/compare/before...main).
 - **The tests:** [`tests/Feature/Audit/`](tests/Feature/Audit), one file per finding. Each one fails on `before` and passes on `main`.
 - **CI:** [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs tests, `composer audit`, Pint and Larastan.
 
@@ -44,8 +44,8 @@ The audit was done as on a real client project:
 You need Docker with Compose. No API keys are needed: AI scoring uses the fake driver, and payments use a fake Stripe checkout that charges nothing.
 
 ```sh
-git clone https://github.com/REPO_OWNER/REPO_NAME.git
-cd REPO_NAME
+git clone https://github.com/MaximusBaton/laravel-ai-app-audit-demo.git
+cd laravel-ai-app-audit-demo
 docker compose up -d
 ```
 
