@@ -8,6 +8,7 @@ use Dompdf\Dompdf;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
 /**
@@ -77,7 +78,7 @@ class F10ResumeUploadValidationTest extends TestCase
         $this->assertSame(1, Application::count());
     }
 
-    private function apply(UploadedFile $file): \Illuminate\Testing\TestResponse
+    private function apply(UploadedFile $file): TestResponse
     {
         return $this->post(route('jobs.apply', $this->job), [
             'name' => 'Casey Example',
