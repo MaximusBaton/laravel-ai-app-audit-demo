@@ -8,20 +8,28 @@ use Illuminate\View\View;
 
 class PublicJobController extends Controller
 {
+    private const SORTABLE = ['created_at', 'title'];
+
     public function index(Request $request): View
     {
         $query = JobPosting::query()
             ->with('company')
             ->where('status', JobPosting::STATUS_PUBLISHED);
 
-        if ($search = $request->input('q')) {
-            $query->whereRaw("(title LIKE '%{$search}%' OR description LIKE '%{$search}%' OR location LIKE '%{$search}%')");
+        if ($search = $request->string('q')->trim()->toString()) {
+            $like = '%'.addcslashes($search, '%_\\').'%';
+
+            $query->where(function ($query) use ($like) {
+                $query->where('title', 'like', $like)
+                    ->orWhere('description', 'like', $like)
+                    ->orWhere('location', 'like', $like);
+            });
         }
 
-        $sort = $request->input('sort', 'created_at');
-        $direction = $request->input('direction', 'desc');
+        $sort = in_array($request->input('sort'), self::SORTABLE, true) ? $request->input('sort') : 'created_at';
+        $direction = $request->input('direction') === 'asc' ? 'asc' : 'desc';
 
-        $jobs = $query->orderByRaw("{$sort} {$direction}")->get();
+        $jobs = $query->orderBy($sort, $direction)->get();
 
         return view('jobs.index', [
             'jobs' => $jobs,
