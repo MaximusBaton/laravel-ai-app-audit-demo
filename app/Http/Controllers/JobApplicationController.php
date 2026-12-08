@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\JobPosting;
+use App\Rules\PdfPageLimit;
 use App\Services\CandidateScorer;
 use App\Services\ResumeTextExtractor;
 use Illuminate\Http\RedirectResponse;
@@ -21,7 +22,15 @@ class JobApplicationController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255'],
             'phone' => ['nullable', 'string', 'max:50'],
-            'resume' => ['required', 'file'],
+            'resume' => [
+                'bail',
+                'required',
+                'file',
+                'mimes:pdf',
+                'mimetypes:application/pdf',
+                'max:'.config('hiring.resume_max_kilobytes'),
+                new PdfPageLimit((int) config('hiring.resume_max_pages')),
+            ],
         ]);
 
         $application = $job->applications()->create([

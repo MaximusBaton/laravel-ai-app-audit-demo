@@ -33,7 +33,7 @@
                 </div>
 
                 <div>
-                    <x-input-label for="resume" value="Resume (PDF)" />
+                    <x-input-label for="resume" value="Resume (PDF, up to {{ config('hiring.resume_max_pages') }} pages, {{ intdiv(config('hiring.resume_max_kilobytes'), 1024) }} MB)" />
                     <input id="resume" name="resume" type="file" accept=".pdf,application/pdf" required
                            class="mt-1 block w-full text-sm text-gray-700 file:mr-3 file:rounded-md file:border-0 file:bg-indigo-50 file:px-3 file:py-2 file:text-indigo-700">
                     <x-input-error :messages="$errors->get('resume')" class="mt-2" />
