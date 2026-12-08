@@ -31,10 +31,10 @@ class JobApplicationController extends Controller
         ]);
 
         $file = $request->file('resume');
-        $path = $file->storeAs('resumes', $application->id.'.'.$file->getClientOriginalExtension(), 'public');
+        $path = $file->store('resumes', 'local');
 
         try {
-            $text = $extractor->extract(Storage::disk('public')->path($path));
+            $text = $extractor->extract(Storage::disk('local')->path($path));
         } catch (Throwable) {
             $text = null;
         }

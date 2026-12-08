@@ -9,6 +9,7 @@ use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class DatabaseSeeder extends Seeder
 {
@@ -22,7 +23,7 @@ class DatabaseSeeder extends Seeder
         $data = require database_path('seeders/data/demo.php');
         $jobs = [];
 
-        Storage::disk('public')->deleteDirectory('resumes');
+        Storage::disk('local')->deleteDirectory('resumes');
 
         foreach ($data['companies'] as $companyData) {
             $company = Company::forceCreate([
@@ -51,9 +52,9 @@ class DatabaseSeeder extends Seeder
             ]);
 
             $source = base_path("demo/resumes/{$candidate['file']}.pdf");
-            $path = "resumes/{$application->id}.pdf";
+            $path = 'resumes/'.Str::random(40).'.pdf';
 
-            Storage::disk('public')->put($path, (string) file_get_contents($source));
+            Storage::disk('local')->put($path, (string) file_get_contents($source));
 
             $application->update([
                 'resume_path' => $path,

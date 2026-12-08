@@ -5,6 +5,7 @@ use App\Http\Controllers\Dashboard\BillingController;
 use App\Http\Controllers\Dashboard\CompanySettingsController;
 use App\Http\Controllers\Dashboard\DashboardController;
 use App\Http\Controllers\Dashboard\JobPostingController;
+use App\Http\Controllers\Dashboard\ResumeController;
 use App\Http\Controllers\Dashboard\ScoringController;
 use App\Http\Controllers\FakeCheckoutController;
 use App\Http\Controllers\JobApplicationController;
@@ -40,6 +41,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
         Route::get('/applications', [ApplicationController::class, 'index'])->name('applications.index');
         Route::get('/applications/{application}', [ApplicationController::class, 'show'])->name('applications.show');
+        Route::get('/applications/{application}/resume', [ResumeController::class, 'show'])->name('applications.resume');
         Route::patch('/applications/{application}/status', [ApplicationController::class, 'updateStatus'])->name('applications.status');
         Route::post('/applications/{application}/invite', [ApplicationController::class, 'invite'])->name('applications.invite');
         Route::post('/applications/{application}/score', [ScoringController::class, 'score'])->name('applications.score');

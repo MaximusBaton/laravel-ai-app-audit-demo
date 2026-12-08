@@ -35,7 +35,7 @@
                 <div class="bg-white shadow-sm sm:rounded-lg p-6">
                     <h3 class="text-lg font-semibold">Resume</h3>
                     @if ($application->resume_path)
-                        <a href="{{ Storage::disk('public')->url($application->resume_path) }}" target="_blank" class="mt-2 inline-block text-sm text-indigo-600 hover:underline">Open original file</a>
+                        <a href="{{ route('dashboard.applications.resume', $application) }}" class="mt-2 inline-block text-sm text-indigo-600 hover:underline">Download original file</a>
                     @endif
                     <pre class="mt-4 whitespace-pre-wrap font-sans text-sm text-gray-700">{{ $application->resume_text ?: 'No text could be extracted from this file.' }}</pre>
                 </div>
