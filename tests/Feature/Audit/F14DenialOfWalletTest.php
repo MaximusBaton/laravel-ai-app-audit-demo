@@ -50,11 +50,11 @@ class F14DenialOfWalletTest extends TestCase
         $this->assertNull(Application::sole()->ai_score);
     }
 
-    public function test_scoring_api_requires_authentication(): void
+    public function test_unauthenticated_scoring_api_is_gone(): void
     {
         $application = Application::factory()->for($this->job, 'job')->create();
 
-        $this->postJson("/api/applications/{$application->id}/score")->assertUnauthorized();
+        $this->postJson("/api/applications/{$application->id}/score")->assertNotFound();
 
         $this->assertCount(0, $this->model->calls);
     }
