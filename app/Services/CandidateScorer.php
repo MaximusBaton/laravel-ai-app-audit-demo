@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Exceptions\InsufficientCreditsException;
 use App\Jobs\ScoreApplication;
 use App\Models\Application;
+use App\Models\Company;
 use App\Models\JobPosting;
 use App\Services\Ai\LanguageModel;
 use Illuminate\Support\Facades\Validator;
@@ -38,13 +39,7 @@ class CandidateScorer
      */
     public function score(Application $application): void
     {
-        $company = $application->job->company;
-
-        if ($company->ai_credits < 1) {
-            throw new InsufficientCreditsException;
-        }
-
-        $company->decrement('ai_credits');
+        $this->charge($application->job->company, 1);
 
         ScoreApplication::dispatch($application->id);
     }
@@ -62,13 +57,7 @@ class CandidateScorer
             return 0;
         }
 
-        $company = $job->company;
-
-        if ($company->ai_credits < $applications->count()) {
-            throw new InsufficientCreditsException;
-        }
-
-        $company->decrement('ai_credits', $applications->count());
+        $this->charge($job->company, $applications->count());
 
         foreach ($applications as $application) {
             ScoreApplication::dispatch($application->id);
@@ -94,6 +83,21 @@ class CandidateScorer
 
         if ($this->inspector->looksLikeInstructions((string) $application->resume_text)) {
             $application->flagForReview(ResumeInspector::INSTRUCTIONS);
+        }
+    }
+
+    /**
+     * Take credits in one conditional UPDATE, so parallel requests cannot
+     * both pass a balance check and push the balance below zero.
+     */
+    private function charge(Company $company, int $credits): void
+    {
+        $charged = Company::whereKey($company->id)
+            ->where('ai_credits', '>=', $credits)
+            ->decrement('ai_credits', $credits);
+
+        if ($charged === 0) {
+            throw new InsufficientCreditsException;
         }
     }
 
