@@ -19,7 +19,7 @@ class ApplicationController extends Controller
         $jobIds = $request->user()->company->jobs()->pluck('id');
 
         return view('dashboard.applications.index', [
-            'applications' => Application::whereIn('job_id', $jobIds)->latest()->get(),
+            'applications' => Application::with('job')->whereIn('job_id', $jobIds)->latest()->get(),
         ]);
     }
 

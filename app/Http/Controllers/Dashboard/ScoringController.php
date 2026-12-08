@@ -27,7 +27,7 @@ class ScoringController extends Controller
             return back()->with('error', 'AI scoring failed. Please try again.');
         }
 
-        return back()->with('status', 'Application scored.');
+        return back()->with('status', 'Scoring started. The result appears here in a few seconds.');
     }
 
     public function scoreAll(JobPosting $job, CandidateScorer $scorer): RedirectResponse
@@ -44,6 +44,6 @@ class ScoringController extends Controller
             return back()->with('error', 'AI scoring failed. Please try again.');
         }
 
-        return back()->with('status', "Scored {$count} applications.");
+        return back()->with('status', "Scoring {$count} applications. Results appear here in a few seconds.");
     }
 }

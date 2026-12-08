@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Exceptions\InsufficientCreditsException;
+use App\Jobs\ScoreApplication;
 use App\Models\Application;
 use App\Models\JobPosting;
 use App\Services\Ai\LanguageModel;
@@ -33,7 +34,7 @@ class CandidateScorer
     ) {}
 
     /**
-     * Score one application and charge the company one AI credit.
+     * Charge the company one AI credit and queue the scoring.
      */
     public function score(Application $application): void
     {
@@ -45,13 +46,13 @@ class CandidateScorer
 
         $company->decrement('ai_credits');
 
-        $this->analyze($application);
+        ScoreApplication::dispatch($application->id);
     }
 
     /**
      * Score every application of a job. Each candidate goes to the model in a
      * separate request, so one resume cannot see or steer the others.
-     * Charges one credit per application.
+     * Charges one credit per application and queues the work.
      */
     public function scoreAll(JobPosting $job): int
     {
@@ -70,7 +71,7 @@ class CandidateScorer
         $company->decrement('ai_credits', $applications->count());
 
         foreach ($applications as $application) {
-            $this->analyze($application);
+            ScoreApplication::dispatch($application->id);
         }
 
         return $applications->count();
