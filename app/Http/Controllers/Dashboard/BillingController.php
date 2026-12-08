@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Dashboard;
 use App\Http\Controllers\Controller;
 use App\Models\JobPosting;
 use App\Models\Payment;
-use App\Services\Payments\PaymentFulfiller;
 use App\Services\Payments\PaymentGateway;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -45,16 +44,18 @@ class BillingController extends Controller
         return $this->checkout($payment, config('payments.credits_pack_size').' AI scoring credits');
     }
 
-    public function success(Request $request, PaymentFulfiller $fulfiller): View
+    /**
+     * Shows the current payment status. Only the verified Stripe webhook
+     * marks a payment as paid: anyone can open this URL without paying.
+     */
+    public function success(Request $request): View
     {
-        $payment = Payment::where('stripe_session_id', $request->query('session_id'))->firstOrFail();
+        $payment = Payment::with('job')
+            ->where('company_id', $request->user()->company_id)
+            ->where('stripe_session_id', (string) $request->query('session_id'))
+            ->firstOrFail();
 
-        // Publish right away so the recruiter does not have to wait for the webhook.
-        if ($payment->type === Payment::TYPE_JOB_POST && $payment->status !== 'paid') {
-            $fulfiller->fulfill($payment);
-        }
-
-        return view('billing.success', ['payment' => $payment->fresh(['job'])]);
+        return view('billing.success', ['payment' => $payment]);
     }
 
     public function cancel(): View
