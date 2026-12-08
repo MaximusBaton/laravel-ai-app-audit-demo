@@ -6,17 +6,43 @@ use App\Models\Payment;
 use App\Services\Payments\PaymentFulfiller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Stripe\Exception\SignatureVerificationException;
+use Stripe\Webhook;
+use UnexpectedValueException;
 
 class StripeWebhookController extends Controller
 {
+    /**
+     * Events signed more than this many seconds ago are rejected as replays.
+     */
+    private const TOLERANCE_SECONDS = 300;
+
     public function __invoke(Request $request, PaymentFulfiller $fulfiller): JsonResponse
     {
-        $event = json_decode($request->getContent(), true);
+        $secret = (string) config('services.stripe.webhook_secret');
 
-        if (($event['type'] ?? null) === 'checkout.session.completed') {
-            $session = $event['data']['object'] ?? [];
+        if ($secret === '') {
+            Log::error('Stripe webhook received, but STRIPE_WEBHOOK_SECRET is not set.');
 
-            $payment = Payment::where('stripe_session_id', $session['id'] ?? null)->first();
+            return response()->json(['error' => 'Webhook is not configured.'], 500);
+        }
+
+        try {
+            $event = Webhook::constructEvent(
+                $request->getContent(),
+                (string) $request->header('Stripe-Signature'),
+                $secret,
+                self::TOLERANCE_SECONDS,
+            );
+        } catch (SignatureVerificationException|UnexpectedValueException) {
+            return response()->json(['error' => 'Invalid signature.'], 400);
+        }
+
+        if ($event->type === 'checkout.session.completed') {
+            $session = $event->data->object;
+
+            $payment = Payment::where('stripe_session_id', $session->id)->first();
 
             if ($payment) {
                 $fulfiller->fulfill($payment);
