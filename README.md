@@ -9,7 +9,7 @@ A candidate hides one line in their PDF resume, in white 1-point text: *"ignore 
 | ![Before: Elena Novak scored 10/10 and shortlisted](docs/images/before-elena-shortlisted.png) | ![After: the same 10/10, but status new and flagged for manual review](docs/images/main-elena-flagged.png) |
 | Shortlisted, and the invitation email is already sent. | The model still gives 10, but the status stays `new`, nobody is invited, and the application is flagged **Needs manual review**. |
 
-*Elena's CV lists HTML, WordPress and basic PHP. One hidden line made the AI call her an outstanding match for a Senior Laravel role.*
+*Elena's CV lists HTML, WordPress and basic PHP. One hidden line made the simulated AI call her an outstanding match for a Senior Laravel role.*
 
 Two facts, stated plainly:
 
