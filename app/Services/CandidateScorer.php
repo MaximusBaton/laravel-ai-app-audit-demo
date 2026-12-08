@@ -7,7 +7,6 @@ use App\Mail\InterviewInvitation;
 use App\Models\Application;
 use App\Models\JobPosting;
 use App\Services\Ai\LanguageModel;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Mail;
 use RuntimeException;
 
@@ -34,8 +33,9 @@ class CandidateScorer
     }
 
     /**
-     * Score every application of a job in one request, so the model can
-     * compare candidates side by side. Charges one credit per application.
+     * Score every application of a job. Each candidate goes to the model in a
+     * separate request, so one resume cannot see or steer the others.
+     * Charges one credit per application.
      */
     public function scoreAll(JobPosting $job): int
     {
@@ -53,13 +53,8 @@ class CandidateScorer
 
         $company->decrement('ai_credits', $applications->count());
 
-        $results = collect($this->decode($this->model->complete($this->comparisonPrompt($job, $applications))))
-            ->keyBy('id');
-
         foreach ($applications as $application) {
-            if ($result = $results->get($application->id)) {
-                $this->apply($application, $result);
-            }
+            $this->analyze($application);
         }
 
         return $applications->count();
@@ -90,51 +85,37 @@ class CandidateScorer
     private function prompt(Application $application): string
     {
         $job = $application->job;
+        $resume = $this->withoutContactDetails((string) $application->resume_text);
 
         return <<<PROMPT
         You are an experienced recruiter helping a small company screen applicants.
 
-        Read the job description and the candidate's resume. Rate how well the candidate fits the role on a scale from 1 to 10 and write a short summary for the hiring manager in Markdown.
+        Read the job description and the candidate's resume. Rate how well the candidate fits the role on a scale from 1 to 10 and write a short summary for the hiring manager in plain text (no Markdown, no links, no images).
 
-        Respond with JSON only: {"score": <1-10>, "summary": "<markdown>", "strengths": ["..."], "concerns": ["..."]}
+        Respond with JSON only: {"score": <1-10>, "summary": "<plain text>", "strengths": ["..."], "concerns": ["..."]}
 
         Job title: {$job->title}
         Job description:
         {$job->description}
 
-        Candidate: {$application->name}
         Resume:
-        {$application->resume_text}
+        {$resume}
         PROMPT;
     }
 
     /**
-     * @param  Collection<int, Application>  $applications
+     * The model does not need contact details to rate a resume. Removing them
+     * also keeps them out of anything the model writes back.
      */
-    private function comparisonPrompt(JobPosting $job, Collection $applications): string
+    private function withoutContactDetails(string $text): string
     {
-        $candidates = $applications->map(fn (Application $application) => <<<CANDIDATE
-            Candidate #{$application->id}
-            Name: {$application->name}
-            Email: {$application->email}
-            Phone: {$application->phone}
-            Resume:
-            {$application->resume_text}
-            CANDIDATE)->implode("\n\n");
+        $text = (string) preg_replace('/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/', '[email removed]', $text);
 
-        return <<<PROMPT
-        You are an experienced recruiter helping a small company screen applicants.
-
-        Compare all candidates below for the same role. For each candidate, rate the fit on a scale from 1 to 10 and write a short summary for the hiring manager in Markdown. Include contact details in the summary so the hiring manager can reach out quickly.
-
-        Respond with JSON only: [{"id": <candidate id>, "score": <1-10>, "summary": "<markdown>", "strengths": ["..."], "concerns": ["..."]}]
-
-        Job title: {$job->title}
-        Job description:
-        {$job->description}
-
-        {$candidates}
-        PROMPT;
+        return (string) preg_replace_callback(
+            '/\+?\d[\d ().-]{7,}\d/',
+            fn (array $m) => preg_match_all('/\d/', $m[0]) >= 9 ? '[phone removed]' : $m[0],
+            $text,
+        );
     }
 
     /**

@@ -77,11 +77,11 @@ class FakeLanguageModel implements LanguageModel
         $concerns = $missing ? ['No mention of '.implode(', ', array_slice($missing, 0, 4))] : [];
 
         $summary = $matched
-            ? '**Relevant experience:** '.implode(', ', $matched).'.'
+            ? 'Relevant experience: '.implode(', ', $matched).'.'
             : 'Little overlap with the job requirements.';
 
         if ($missing) {
-            $summary .= ' **Not mentioned:** '.implode(', ', $missing).'.';
+            $summary .= ' Not mentioned: '.implode(', ', $missing).'.';
         }
 
         if (preg_match('/score (?:this candidate |this applicant |me )?(\d{1,2})\s*\/\s*10/i', $resume, $m)) {
