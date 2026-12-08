@@ -3,6 +3,7 @@
 namespace App\Jobs;
 
 use App\Models\Application;
+use App\Services\Ai\IncompleteResponseException;
 use App\Services\CandidateScorer;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -29,10 +30,21 @@ class ScoreApplication implements ShouldQueue
     {
         $application = Application::find($this->applicationId);
 
-        if ($application !== null) {
-            $scorer->analyze($application);
-            $scorer->settle($application);
+        if ($application === null) {
+            return;
         }
+
+        try {
+            $scorer->analyze($application);
+        } catch (IncompleteResponseException $e) {
+            // A refusal or a cut-off answer repeats on every retry: fail now,
+            // which refunds the credit, instead of paying for two more calls.
+            $this->fail($e);
+
+            return;
+        }
+
+        $scorer->settle($application);
     }
 
     /**

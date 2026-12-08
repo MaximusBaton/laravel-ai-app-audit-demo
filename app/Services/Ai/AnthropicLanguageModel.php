@@ -7,6 +7,9 @@ use Anthropic\Messages\TextBlock;
 
 class AnthropicLanguageModel implements LanguageModel
 {
+    /** Stop reasons that mean the answer is missing or cut off. */
+    private const INCOMPLETE = ['refusal', 'max_tokens', 'model_context_window_exceeded'];
+
     public function __construct(
         private Client $client,
         private string $model,
@@ -21,6 +24,10 @@ class AnthropicLanguageModel implements LanguageModel
             model: $this->model,
             system: $system,
         );
+
+        if (in_array($message->stopReason, self::INCOMPLETE, true)) {
+            throw new IncompleteResponseException((string) $message->stopReason);
+        }
 
         $text = '';
 
