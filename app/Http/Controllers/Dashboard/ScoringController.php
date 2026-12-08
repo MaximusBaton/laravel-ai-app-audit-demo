@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Dashboard;
 
 use App\Exceptions\InsufficientCreditsException;
+use App\Exceptions\ScoringInProgressException;
 use App\Http\Controllers\Controller;
 use App\Models\Application;
 use App\Models\JobPosting;
@@ -19,7 +20,7 @@ class ScoringController extends Controller
 
         try {
             $scorer->score($application);
-        } catch (InsufficientCreditsException $e) {
+        } catch (InsufficientCreditsException|ScoringInProgressException $e) {
             return back()->with('error', $e->getMessage());
         } catch (Throwable $e) {
             report($e);
@@ -36,7 +37,7 @@ class ScoringController extends Controller
 
         try {
             $count = $scorer->scoreAll($job);
-        } catch (InsufficientCreditsException $e) {
+        } catch (InsufficientCreditsException|ScoringInProgressException $e) {
             return back()->with('error', $e->getMessage());
         } catch (Throwable $e) {
             report($e);

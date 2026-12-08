@@ -6,6 +6,7 @@ use App\Models\Application;
 use App\Services\CandidateScorer;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
+use Throwable;
 
 /**
  * Asks the model to score one application. Runs in the queue, so a slow
@@ -30,6 +31,15 @@ class ScoreApplication implements ShouldQueue
 
         if ($application !== null) {
             $scorer->analyze($application);
+            $scorer->settle($application);
         }
+    }
+
+    /**
+     * Called once, after the last attempt has failed.
+     */
+    public function failed(?Throwable $exception): void
+    {
+        app(CandidateScorer::class)->refund($this->applicationId);
     }
 }

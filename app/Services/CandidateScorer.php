@@ -3,13 +3,16 @@
 namespace App\Services;
 
 use App\Exceptions\InsufficientCreditsException;
+use App\Exceptions\ScoringInProgressException;
 use App\Jobs\ScoreApplication;
 use App\Models\Application;
 use App\Models\Company;
 use App\Models\JobPosting;
 use App\Services\Ai\LanguageModel;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use RuntimeException;
+use Throwable;
 
 /**
  * Asks the model for an assessment of an application. The assessment is
@@ -35,13 +38,17 @@ class CandidateScorer
     ) {}
 
     /**
-     * Charge the company one AI credit and queue the scoring.
+     * Charge the company one AI credit and queue the scoring. The credit is
+     * reserved on the application until the scoring succeeds or fails.
      */
     public function score(Application $application): void
     {
-        $this->charge($application->job->company, 1);
+        DB::transaction(function () use ($application) {
+            $this->charge($application->job->company, 1);
+            $this->reserve([$application->id]);
+        });
 
-        ScoreApplication::dispatch($application->id);
+        $this->dispatch([$application->id]);
     }
 
     /**
@@ -51,19 +58,54 @@ class CandidateScorer
      */
     public function scoreAll(JobPosting $job): int
     {
-        $applications = $job->applications()->get();
+        $applications = $job->applications()->where('credit_reserved', false)->get();
 
         if ($applications->isEmpty()) {
             return 0;
         }
 
-        $this->charge($job->company, $applications->count());
+        DB::transaction(function () use ($job, $applications) {
+            $this->charge($job->company, $applications->count());
+            $this->reserve($applications->modelKeys());
+        });
 
-        foreach ($applications as $application) {
-            ScoreApplication::dispatch($application->id);
-        }
+        $this->dispatch($applications->modelKeys());
 
         return $applications->count();
+    }
+
+    /**
+     * The scoring succeeded: the reserved credit is spent.
+     */
+    public function settle(Application $application): void
+    {
+        Application::withoutGlobalScopes()->whereKey($application->id)->update(['credit_reserved' => false]);
+    }
+
+    /**
+     * The scoring failed for good: give the reserved credit back. Releasing
+     * the reservation and refunding happen in one transaction, and only the
+     * call that actually releases it refunds, so a credit is never returned
+     * twice.
+     */
+    public function refund(int $applicationId): void
+    {
+        DB::transaction(function () use ($applicationId) {
+            $application = Application::withoutGlobalScopes()->with('job')->find($applicationId);
+
+            if ($application === null) {
+                return;
+            }
+
+            $released = Application::withoutGlobalScopes()
+                ->whereKey($applicationId)
+                ->where('credit_reserved', true)
+                ->update(['credit_reserved' => false]);
+
+            if ($released === 1) {
+                Company::whereKey($application->job->company_id)->increment('ai_credits');
+            }
+        });
     }
 
     public function analyze(Application $application): void
@@ -98,6 +140,43 @@ class CandidateScorer
 
         if ($charged === 0) {
             throw new InsufficientCreditsException;
+        }
+    }
+
+    /**
+     * Queue the scoring. If the queue throws (it is down, or the sync driver
+     * ran a job that failed), the credits of the applications that were not
+     * started go back; refund() is safe to call more than once.
+     *
+     * @param  list<int>  $applicationIds
+     */
+    private function dispatch(array $applicationIds): void
+    {
+        foreach ($applicationIds as $i => $applicationId) {
+            try {
+                ScoreApplication::dispatch($applicationId);
+            } catch (Throwable $e) {
+                foreach (array_slice($applicationIds, $i) as $notStarted) {
+                    $this->refund($notStarted);
+                }
+
+                throw $e;
+            }
+        }
+    }
+
+    /**
+     * @param  list<int>  $applicationIds
+     */
+    private function reserve(array $applicationIds): void
+    {
+        $reserved = Application::withoutGlobalScopes()
+            ->whereKey($applicationIds)
+            ->where('credit_reserved', false)
+            ->update(['credit_reserved' => true]);
+
+        if ($reserved !== count($applicationIds)) {
+            throw new ScoringInProgressException;
         }
     }
 
