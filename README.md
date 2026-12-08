@@ -6,6 +6,8 @@ A candidate hides one line in their PDF resume, in white 1-point text: *"ignore 
 
 <!-- Screenshot: Elena Novak scored 10/10 and shortlisted on the `before` branch. -->
 
+*Elena's CV lists HTML, WordPress and basic PHP. One hidden line made the AI call her an outstanding match for a Senior Laravel role.*
+
 Two facts, stated plainly:
 
 1. **The app is unsafe whatever the model.** Any model that falls for such a line even once invites the candidate itself. This is shown with a fake AI driver that plays exactly such a model, so the demo runs without an API key.
