@@ -38,7 +38,7 @@ class RegisteredUserController extends Controller
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
 
-        $company = Company::create([
+        $company = Company::forceCreate([
             'name' => $request->company_name,
             'ai_credits' => config('payments.signup_credits'),
         ]);

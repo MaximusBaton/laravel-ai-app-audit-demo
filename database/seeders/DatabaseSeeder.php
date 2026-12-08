@@ -25,7 +25,7 @@ class DatabaseSeeder extends Seeder
         Storage::disk('public')->deleteDirectory('resumes');
 
         foreach ($data['companies'] as $companyData) {
-            $company = Company::create([
+            $company = Company::forceCreate([
                 'name' => $companyData['name'],
                 'website' => $companyData['website'],
                 'ai_credits' => $companyData['ai_credits'],
@@ -39,7 +39,7 @@ class DatabaseSeeder extends Seeder
             ])->forceFill(['email_verified_at' => now()])->save();
 
             foreach ($companyData['jobs'] as $key => $jobData) {
-                $jobs[$key] = $company->jobs()->create($jobData);
+                $jobs[$key] = $company->jobs()->forceCreate($jobData);
             }
         }
 

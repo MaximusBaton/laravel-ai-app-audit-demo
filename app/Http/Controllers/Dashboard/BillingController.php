@@ -28,7 +28,7 @@ class BillingController extends Controller
             'currency' => config('payments.currency'),
         ]);
 
-        $job->update(['status' => JobPosting::STATUS_PENDING_PAYMENT]);
+        $job->forceFill(['status' => JobPosting::STATUS_PENDING_PAYMENT])->save();
 
         return $this->checkout($payment, 'Job post: '.$job->title);
     }

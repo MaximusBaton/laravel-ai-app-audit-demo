@@ -14,7 +14,7 @@ class PaymentFulfiller
             $payment->update(['status' => 'paid']);
 
             if ($payment->type === Payment::TYPE_JOB_POST) {
-                $payment->job?->update(['status' => JobPosting::STATUS_PUBLISHED]);
+                $payment->job?->forceFill(['status' => JobPosting::STATUS_PUBLISHED])->save();
             }
 
             if ($payment->type === Payment::TYPE_CREDITS) {

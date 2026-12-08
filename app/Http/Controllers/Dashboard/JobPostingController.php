@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Dashboard;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\JobPostingRequest;
 use App\Models\JobPosting;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
@@ -16,11 +16,9 @@ class JobPostingController extends Controller
         return view('dashboard.jobs.create');
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(JobPostingRequest $request): RedirectResponse
     {
-        $data = $request->validate($this->rules());
-
-        $job = $request->user()->company->jobs()->create($data + ['status' => JobPosting::STATUS_DRAFT]);
+        $job = $request->user()->company->jobs()->create($request->validated());
 
         return redirect()->route('dashboard.jobs.show', $job)->with('status', 'Job created as a draft.');
     }
@@ -42,26 +40,12 @@ class JobPostingController extends Controller
         return view('dashboard.jobs.edit', ['job' => $job]);
     }
 
-    public function update(Request $request, JobPosting $job): RedirectResponse
+    public function update(JobPostingRequest $request, JobPosting $job): RedirectResponse
     {
         Gate::authorize('manage', $job);
 
-        $request->validate($this->rules());
-
-        $job->update($request->all());
+        $job->update($request->validated());
 
         return redirect()->route('dashboard.jobs.show', $job)->with('status', 'Job updated.');
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function rules(): array
-    {
-        return [
-            'title' => ['required', 'string', 'max:255'],
-            'location' => ['nullable', 'string', 'max:255'],
-            'description' => ['required', 'string', 'max:10000'],
-        ];
     }
 }

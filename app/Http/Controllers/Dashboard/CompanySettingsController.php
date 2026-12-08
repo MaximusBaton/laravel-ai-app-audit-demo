@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Dashboard;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\CompanySettingsRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -14,14 +15,9 @@ class CompanySettingsController extends Controller
         return view('dashboard.settings', ['company' => $request->user()->company]);
     }
 
-    public function update(Request $request): RedirectResponse
+    public function update(CompanySettingsRequest $request): RedirectResponse
     {
-        $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'website' => ['nullable', 'url', 'max:255'],
-        ]);
-
-        $request->user()->company->update($request->all());
+        $request->user()->company->update($request->validated());
 
         return back()->with('status', 'Company settings saved.');
     }
