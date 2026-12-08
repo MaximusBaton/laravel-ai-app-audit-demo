@@ -14,6 +14,18 @@ class Payment extends Model
     public const TYPE_CREDITS = 'credits';
 
     /**
+     * The price of this purchase in cents, as configured on the server.
+     */
+    public function expectedAmount(): int
+    {
+        return (int) match ($this->type) {
+            self::TYPE_JOB_POST => config('payments.job_post_price'),
+            self::TYPE_CREDITS => config('payments.credits_pack_price'),
+            default => 0,
+        };
+    }
+
+    /**
      * @return BelongsTo<Company, $this>
      */
     public function company(): BelongsTo

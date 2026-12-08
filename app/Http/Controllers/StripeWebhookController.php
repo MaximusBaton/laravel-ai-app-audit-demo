@@ -44,11 +44,24 @@ class StripeWebhookController extends Controller
 
             $payment = Payment::where('stripe_session_id', $session->id)->first();
 
-            if ($payment) {
+            if ($payment && ! $this->amountMatches($payment, $session->amount_total, $session->currency)) {
+                Log::warning('Stripe checkout amount does not match the price.', [
+                    'payment_id' => $payment->id,
+                    'expected' => $payment->expectedAmount(),
+                    'paid' => $session->amount_total,
+                    'currency' => $session->currency,
+                ]);
+            } elseif ($payment) {
                 $fulfiller->fulfill($payment);
             }
         }
 
         return response()->json(['received' => true]);
+    }
+
+    private function amountMatches(Payment $payment, mixed $amountTotal, mixed $currency): bool
+    {
+        return (int) $amountTotal === $payment->expectedAmount()
+            && strtolower((string) $currency) === strtolower((string) config('payments.currency'));
     }
 }

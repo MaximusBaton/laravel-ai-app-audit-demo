@@ -12,7 +12,6 @@
                 @else
                     <form method="POST" action="{{ route('dashboard.jobs.publish', $job) }}">
                         @csrf
-                        <input type="hidden" name="amount" value="{{ config('payments.job_post_price') }}">
                         <x-primary-button>Publish &mdash; ${{ number_format(config('payments.job_post_price') / 100, 2) }}</x-primary-button>
                     </form>
                 @endif

@@ -43,7 +43,6 @@
 
                     <form method="POST" action="{{ route('dashboard.credits.checkout') }}" class="mt-4">
                         @csrf
-                        <input type="hidden" name="amount" value="{{ config('payments.credits_pack_price') }}">
                         <x-primary-button>Buy {{ config('payments.credits_pack_size') }} credits &mdash; ${{ number_format(config('payments.credits_pack_price') / 100, 2) }}</x-primary-button>
                     </form>
                 </div>

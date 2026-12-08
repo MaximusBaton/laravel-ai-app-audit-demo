@@ -15,7 +15,7 @@ class BillingController extends Controller
 {
     public function __construct(private PaymentGateway $gateway) {}
 
-    public function publishJob(Request $request, JobPosting $job): RedirectResponse
+    public function publishJob(JobPosting $job): RedirectResponse
     {
         Gate::authorize('manage', $job);
 
@@ -23,7 +23,7 @@ class BillingController extends Controller
             'company_id' => $job->company_id,
             'job_id' => $job->id,
             'type' => Payment::TYPE_JOB_POST,
-            'amount' => (int) $request->input('amount'),
+            'amount' => (int) config('payments.job_post_price'),
             'currency' => config('payments.currency'),
         ]);
 
@@ -37,7 +37,7 @@ class BillingController extends Controller
         $payment = Payment::create([
             'company_id' => $request->user()->company_id,
             'type' => Payment::TYPE_CREDITS,
-            'amount' => (int) $request->input('amount'),
+            'amount' => (int) config('payments.credits_pack_price'),
             'currency' => config('payments.currency'),
         ]);
 
