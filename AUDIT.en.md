@@ -169,7 +169,7 @@ curl -X POST http://localhost:8000/stripe/webhook -H 'Content-Type: application/
 
 **Where.**
 - [`routes/web.php:35-45`](https://github.com/MaximusBaton/laravel-ai-app-audit-demo/blob/v-before/routes/web.php#L35-L45): dashboard routes load records by ID.
-- The controllers in `app/Http/Controllers/Dashboard/` never check that the record belongs to the signed-in recruiter's company, for example [`ApplicationController.php:25-50`](https://github.com/MaximusBaton/laravel-ai-app-audit-demo/blob/v-before/app/Http/Controllers/Dashboard/ApplicationController.php#L25-L50).
+- The controllers in `app/Http/Controllers/Dashboard/` never check that the record belongs to the signed-in recruiter's company, for example [`ApplicationController.php:25-48`](https://github.com/MaximusBaton/laravel-ai-app-audit-demo/blob/v-before/app/Http/Controllers/Dashboard/ApplicationController.php#L25-L48).
 
 **Reproduce.** Sign in as Alice (Harbor Lane Logistics) and open `http://localhost:8000/dashboard/applications/5`. This is Aisha Okafor, who applied to Maple Street Studio. The page opens, and the **Invite** and **Score** buttons work.
 
