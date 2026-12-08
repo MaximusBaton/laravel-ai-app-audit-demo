@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\JobPosting;
 use App\Rules\PdfPageLimit;
-use App\Services\CandidateScorer;
 use App\Services\ResumeInspector;
 use App\Services\ResumeTextExtractor;
 use Illuminate\Http\RedirectResponse;
@@ -15,7 +14,7 @@ use Throwable;
 
 class JobApplicationController extends Controller
 {
-    public function store(Request $request, JobPosting $job, ResumeTextExtractor $extractor, ResumeInspector $inspector, CandidateScorer $scorer): RedirectResponse
+    public function store(Request $request, JobPosting $job, ResumeTextExtractor $extractor, ResumeInspector $inspector): RedirectResponse
     {
         abort_unless($job->isPublished(), 404);
 
@@ -58,15 +57,6 @@ class JobApplicationController extends Controller
             'needs_review' => $reasons !== [],
             'review_reason' => $reasons ? implode('; ', $reasons) : null,
         ])->save();
-
-        // Give recruiters a first AI assessment as soon as the application arrives.
-        if ($text) {
-            try {
-                $scorer->analyze($application);
-            } catch (Throwable $e) {
-                report($e);
-            }
-        }
 
         return redirect()->route('jobs.applied', $job);
     }

@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [PublicJobController::class, 'index'])->name('jobs.index');
 Route::get('/jobs/{job}', [PublicJobController::class, 'show'])->name('jobs.show');
-Route::post('/jobs/{job}/apply', [JobApplicationController::class, 'store'])->name('jobs.apply');
+Route::post('/jobs/{job}/apply', [JobApplicationController::class, 'store'])->middleware('throttle:applications')->name('jobs.apply');
 Route::get('/jobs/{job}/applied', [JobApplicationController::class, 'applied'])->name('jobs.applied');
 
 Route::post('/stripe/webhook', StripeWebhookController::class)->name('stripe.webhook');
@@ -36,7 +36,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/jobs/{job}', [JobPostingController::class, 'show'])->name('jobs.show');
         Route::get('/jobs/{job}/edit', [JobPostingController::class, 'edit'])->name('jobs.edit');
         Route::put('/jobs/{job}', [JobPostingController::class, 'update'])->name('jobs.update');
-        Route::post('/jobs/{job}/score-all', [ScoringController::class, 'scoreAll'])->name('jobs.score-all');
+        Route::post('/jobs/{job}/score-all', [ScoringController::class, 'scoreAll'])->middleware('throttle:scoring')->name('jobs.score-all');
         Route::post('/jobs/{job}/publish', [BillingController::class, 'publishJob'])->name('jobs.publish');
 
         Route::get('/applications', [ApplicationController::class, 'index'])->name('applications.index');
@@ -44,7 +44,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/applications/{application}/resume', [ResumeController::class, 'show'])->name('applications.resume');
         Route::patch('/applications/{application}/status', [ApplicationController::class, 'updateStatus'])->name('applications.status');
         Route::post('/applications/{application}/invite', [ApplicationController::class, 'invite'])->name('applications.invite');
-        Route::post('/applications/{application}/score', [ScoringController::class, 'score'])->name('applications.score');
+        Route::post('/applications/{application}/score', [ScoringController::class, 'score'])->middleware('throttle:scoring')->name('applications.score');
 
         Route::get('/settings', [CompanySettingsController::class, 'edit'])->name('settings.edit');
         Route::put('/settings', [CompanySettingsController::class, 'update'])->name('settings.update');

@@ -9,6 +9,9 @@ use App\Services\Ai\LanguageModel;
 use App\Services\Payments\FakePaymentGateway;
 use App\Services\Payments\PaymentGateway;
 use App\Services\Payments\StripePaymentGateway;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Stripe\StripeClient;
 
@@ -45,6 +48,13 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        RateLimiter::for('applications', function (Request $request) {
+            return Limit::perMinute((int) config('hiring.applications_per_minute'))->by($request->ip());
+        });
+
+        RateLimiter::for('scoring', function (Request $request) {
+            return Limit::perMinute((int) config('hiring.scoring_requests_per_minute'))
+                ->by($request->user()?->company_id ?: $request->ip());
+        });
     }
 }

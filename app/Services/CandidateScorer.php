@@ -184,6 +184,7 @@ class CandidateScorer
     {
         $job = $application->job;
         $resume = str_ireplace(['<resume>', '</resume>'], '', $this->withoutContactDetails((string) $application->resume_text));
+        $resume = mb_substr($resume, 0, (int) config('hiring.resume_max_characters'));
 
         return <<<PROMPT
         Job title: {$job->title}
