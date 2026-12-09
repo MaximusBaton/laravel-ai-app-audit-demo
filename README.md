@@ -86,7 +86,3 @@ To try a real model:
 The app's port is bound to `127.0.0.1` only.
 
 > **Warning.** The `before` branch is vulnerable on purpose: SQL injection, unsigned payment webhooks, public resumes, a secret key in the page. **Never deploy it on the internet**, and do not reuse its code.
-
-## Contact
-
-Need the same for your app? Find me on Upwork: <UPWORK_PROFILE_URL>
